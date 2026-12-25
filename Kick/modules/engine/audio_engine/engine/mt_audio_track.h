@@ -65,6 +65,7 @@ namespace mt
         void setMidiChannel( int MidiChannel );
         void setMidiOutChannel( int MidiChannel );
         void setMuteGroup( int Group );
+        void setSwing( int SwingPercent ); // MPC-style: 50 straight, 66 triplet, clamped 50..75
 
         inline juce::String getId() const noexcept { return MTITrackData::id.get(); }
         inline juce::String getName() const noexcept { return MTITrackData::name.get(); }
@@ -76,6 +77,7 @@ namespace mt
         inline int          getMidiChannel() const noexcept { return MTITrackData::midiChannel.get(); };
         inline int          getMidiOutChannel() const noexcept { return MTITrackData::midiOutChannel.get(); };
         inline int          getMuteGroup() const noexcept { return MTITrackData::muteGroup.get(); }
+        inline int          getSwing() const noexcept { return juce::jlimit<int>( 50, 75, MTITrackData::swing.get() ); }
         inline int          getLength() const noexcept { return MTITrackData::isSeqLength.get() ? seq.getLength() : (int)MTITrackData::length.get(); };
         inline int          getLevel() const noexcept { return MTITrackData::level.get(); }
         inline float        getPan() const noexcept { return MTITrackData::pan.get(); }

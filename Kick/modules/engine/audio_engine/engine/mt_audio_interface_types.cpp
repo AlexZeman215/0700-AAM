@@ -509,6 +509,7 @@ namespace mt
         midiChannel.referTo( state, IDs::midiCh, UM, MIDI_CH::DEFAULT );
         midiOutChannel.referTo( state, IDs::midiChOut, UM, MIDI_CH::DEFAULT );
         route.referTo( state, IDs::route, UM, "" );
+        swing.referTo( state, IDs::swing, UM, 50 ); // 50 = straight; older projects have no swing property
     }
 
     // MTNoteRO::

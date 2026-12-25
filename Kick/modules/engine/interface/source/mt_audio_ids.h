@@ -180,6 +180,7 @@ namespace mt
         DECLARE_ID( depthMod )
         DECLARE_ID( pitchMod )
         DECLARE_ID( transpose ) // Semitones to transpose...
+        DECLARE_ID( swing )     // MPC-style swing percent: 50 straight, 66 triplet
 
         DECLARE_ID( BUSES )
         DECLARE_ID( BUS )

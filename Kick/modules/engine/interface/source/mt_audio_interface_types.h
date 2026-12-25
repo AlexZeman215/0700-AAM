@@ -631,6 +631,7 @@ namespace mt
         CachedValue<MidiChannelConstrainer>   midiOutChannel;
         CachedValue<MidiConstrainer>          level;
         CachedValue<PanConstrainer>           pan;
+        CachedValue<int>                      swing; // 50..75, see MTTrack::fillMidiMessages
 
         MTIProgramData* prog{ nullptr };
     };

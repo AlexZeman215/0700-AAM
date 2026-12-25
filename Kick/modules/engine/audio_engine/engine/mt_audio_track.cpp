@@ -117,6 +117,7 @@ namespace mt
     void MTTrack::setMidiChannel( int MidiChannel ) { MTITrackData::midiChannel = MidiChannel; }
     void MTTrack::setMidiOutChannel( int MidiChannel ) { MTITrackData::midiOutChannel = MidiChannel; }
     void MTTrack::setMuteGroup( int Group ) { MTITrackData::muteGroup = Group; }
+    void MTTrack::setSwing( int SwingPercent ) { MTITrackData::swing = juce::jlimit<int>( 50, 75, SwingPercent ); }
 
     bool MTTrack::isMidiInAllowed( const juce::String& Source, int Channel ) const noexcept
     {
@@ -325,8 +326,21 @@ namespace mt
                     {
                         int noteVelocity = getEffectiveNoteVelocity( it->velocity.get() );
 
-                        // Trigger note now.
-                        midiMsgs.insert( -1, juce::MidiMessage::noteOn( MidiChannel, noteNo, (juce::uint8)noteVelocity ) );
+                        // Swing (MPC-style percent): notes starting in an odd 16th slot lean late.
+                        // 50 = straight, 66 = triplet feel, 75 = max. In a pair of 16ths the second
+                        // starts at swing% of the pair, so delay = (swing-50)/50 of one 16th.
+                        // Delayed note-ons ride queuedNotes (absolute tick keys), so they survive
+                        // loop wrap; stop/pause clears the queue via stopAllMidiNotes().
+                        unsigned int swingDelay = 0;
+                        const auto   ticksPer16 = seq.getTicksPer16th();
+                        if( 0 < ticksPer16 && 1 == ( ( posOnTrack / (int)ticksPer16 ) % 2 ) )
+                            swingDelay = (unsigned int)juce::roundToInt( ( getSwing() - 50 ) / 50.0 * (double)ticksPer16 );
+
+                        // Trigger note now, or queue it late when swung.
+                        if( 0 == swingDelay )
+                            midiMsgs.insert( -1, juce::MidiMessage::noteOn( MidiChannel, noteNo, (juce::uint8)noteVelocity ) );
+                        else
+                            queuedNotes.insert( { pos + swingDelay, juce::MidiMessage::noteOn( MidiChannel, noteNo, (juce::uint8)noteVelocity ) } );
 
                         // KICK_LOG_NOTES=1 logs every note the sequencer plays (read once; unset, nothing).
                         static const bool logNotes = juce::SystemStats::getEnvironmentVariable( "KICK_LOG_NOTES", {} ) == "1";
@@ -337,7 +351,7 @@ namespace mt
                         auto parts = (int)( it->ratchet.get() );
                         if( 1 < parts )
                         {
-                            auto time      = tickCtr;
+                            auto time      = pos + swingDelay; // ratchets inherit the parent note's swing offset
                             auto partTicks = ( it->length.get() / parts );
                             // Queue Retriggers...
                             for( auto i = 2; i <= parts; ++i )
@@ -348,7 +362,7 @@ namespace mt
                             }
                         }
                         // Queue last note off.
-                        queuedNotes.insert( { ( pos + it->length.get() - 1 ), juce::MidiMessage::noteOff( MidiChannel, noteNo, (juce::uint8)noteVelocity ) } ); // Queue note-off
+                        queuedNotes.insert( { ( pos + swingDelay + it->length.get() - 1 ), juce::MidiMessage::noteOff( MidiChannel, noteNo, (juce::uint8)noteVelocity ) } ); // Queue note-off (follows swing, gate length preserved)
                     }
                 }
             }

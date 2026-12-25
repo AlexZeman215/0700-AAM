@@ -60,6 +60,7 @@ namespace mt
         inline int          getTranspose() const { return transpose.get(); }
         inline bool         isUsingMasterBPM() const { return isMasterBPM.get(); }
         inline MTBarNBeats  getLengthBnB() { return MTBarNBeats{ getLength() }; }
+        inline unsigned int getTicksPer16th() const { return ticksPer1_16.load(); }
         const int           getBPM();
         MTTimeBase          getTimeBase();
 
