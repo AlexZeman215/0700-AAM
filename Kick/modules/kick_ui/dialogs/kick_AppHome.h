@@ -28,6 +28,9 @@ namespace kick_ui
     class KickLEDs;
     class PadModifiers;
     class AppStatusbar;
+    #ifdef SIGNALHUB_ENABLE_BRIDGE
+    class SignalHubKickPanel;
+    #endif
     class KickHome : public juce::Component
         , private juce::AsyncUpdater
     {
@@ -43,6 +46,11 @@ namespace kick_ui
         IScreen*      getScreen( Screen screen );
 
         void AssignSampleStartUp( void );
+        #ifdef SIGNALHUB_ENABLE_BRIDGE
+        void setSignalHubPanelVisible( bool visible );
+        void toggleSignalHubPanel();
+        bool keyPressed( const juce::KeyPress& key ) override;
+        #endif
 
     private:
         KickHome();
@@ -66,6 +74,9 @@ namespace kick_ui
         std::unique_ptr<KickLEDs>                  ledControl_;
         std::unique_ptr<PadModifiers>              padModifiers_;
         juce::Component::SafePointer<AppStatusbar> statusBar_;
+        #ifdef SIGNALHUB_ENABLE_BRIDGE
+        std::unique_ptr<SignalHubKickPanel>        signalHubPanel_;
+        #endif
         int                                        page{ 0 };
 
         Screen currentScreen{ Screen::Invalid };

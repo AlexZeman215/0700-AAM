@@ -26,6 +26,13 @@ option( KICK_MULTITOUCH "KICK Multitouch demo App" OFF )
 option( DEBUG_TOUCH "Enable mouse cursor" OFF )
 option( USE_ASAN_KICK "enable address sanitizer" OFF )
 option( PERFETTO "Enable tracing using Perfetto" OFF )
+option( SIGNALHUB_ENABLE_BRIDGE "Enable SignalHub rig bridge inside Kick UI" OFF )
+
+if( SIGNALHUB_ENABLE_BRIDGE )
+    add_definitions( -DSIGNALHUB_ENABLE_BRIDGE=1 )
+    include_directories( ${CMAKE_CURRENT_SOURCE_DIR}/../signalhub )
+    message( STATUS "SignalHub bridge ENABLED (include: ${CMAKE_CURRENT_SOURCE_DIR}/../signalhub)" )
+endif()
 
 #Compile commands, useful for some IDEs like VS-Code
 set(CMAKE_EXPORT_COMPILE_COMMANDS TRUE)

@@ -250,6 +250,16 @@ namespace kick_ui
         //signals::sigScreenOpen( Screen::Temp );
         signals::sigScreenOpen( Screen::RecentProject );
 
+        #ifdef SIGNALHUB_ENABLE_BRIDGE
+        signalHubPanel_ = std::make_unique<SignalHubKickPanel>();
+        signalHubPanel_->onCloseRequested = [this]() { setSignalHubPanelVisible( false ); };
+        const bool startVisible = ( juce::SystemStats::getEnvironmentVariable( "SIGNALHUB_SHOW_PANEL", "0" ) == "1" );
+        addChildComponent( *signalHubPanel_ );
+        signalHubPanel_->setVisible( startVisible );
+        if( startVisible )
+            signalHubPanel_->toFront( true );
+        #endif
+
         // Now, Lazily create and load rest of the screens
         mt::threadPool.addJob( [&, screenAdder]() {
             juce::MessageManager::callAsync( [&, screenAdder]() {
@@ -291,6 +301,9 @@ namespace kick_ui
     {
         removeKeyListener( &contracts::getKeypressDetector() );
         contracts::DclSignals::hardwareInputTriggered.disconnect_all();
+        #ifdef SIGNALHUB_ENABLE_BRIDGE
+        signalHubPanel_.reset();
+        #endif
         ctrlBar_.reset();
     }
 
@@ -369,7 +382,40 @@ namespace kick_ui
             ctrlBar_->setBounds( b.removeFromTop( ui::layout::header.getHeight() ) );
             statusBar_->setBounds( b.removeFromBottom( ui::layout::statusBar.getHeight() ) );
         }
+        #ifdef SIGNALHUB_ENABLE_BRIDGE
+        if( signalHubPanel_ != nullptr )
+            signalHubPanel_->setBounds( bounds );
+        #endif
     }
+
+    #ifdef SIGNALHUB_ENABLE_BRIDGE
+    void KickHome::setSignalHubPanelVisible( bool visible )
+    {
+        if( signalHubPanel_ == nullptr )
+            return;
+        signalHubPanel_->setBounds( getLocalBounds() );
+        signalHubPanel_->setVisible( visible );
+        if( visible )
+            signalHubPanel_->toFront( true );
+    }
+
+    void KickHome::toggleSignalHubPanel()
+    {
+        if( signalHubPanel_ == nullptr )
+            return;
+        setSignalHubPanelVisible( !signalHubPanel_->isVisible() );
+    }
+
+    bool KickHome::keyPressed( const juce::KeyPress& key )
+    {
+        if( key == juce::KeyPress::F9Key )
+        {
+            toggleSignalHubPanel();
+            return true;
+        }
+        return false;
+    }
+    #endif
 
     void KickHome::AssignSampleStartUp()
     {

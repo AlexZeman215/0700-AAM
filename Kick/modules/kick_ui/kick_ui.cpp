@@ -93,3 +93,7 @@
 //looper
 #include "audio_components/looper/kick_Looper.cpp"
 #include "audio_components/looper/kick_LoopRecorder.cpp"
+
+#ifdef SIGNALHUB_ENABLE_BRIDGE
+    #include "signalhub/SignalHubKickPanel.cpp"
+#endif
