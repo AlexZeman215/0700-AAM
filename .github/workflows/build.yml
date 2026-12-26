@@ -281,7 +281,7 @@ jobs:
 
       - name: Configure (Windows)
 
-        run: cmake -S Kick -B Kick/build -DCMAKE_BUILD_TYPE=Release -DTIMESTAMP=OFF
+        run: cmake -S Kick -B Kick/build -DCMAKE_BUILD_TYPE=Release -DTIMESTAMP=OFF -DSIGNALHUB_ENABLE_BRIDGE=OFF
 
       - name: Build
 
@@ -320,3 +320,35 @@ jobs:
           if-no-files-found: error
 
           retention-days: 30
+
+  build-windows-signalhub:
+
+    name: Kick (Windows, SignalHub)
+
+    runs-on: windows-latest
+
+    timeout-minutes: 60
+
+    steps:
+
+      - uses: actions/checkout@v5
+
+      - name: Configure (Windows, SignalHub)
+
+        run: cmake -S Kick -B Kick/build -DCMAKE_BUILD_TYPE=Release -DTIMESTAMP=OFF -DSIGNALHUB_ENABLE_BRIDGE=ON
+
+      - name: Build (SignalHub)
+
+        run: cmake --build Kick/build --config Release --target Kick --parallel $env:NUMBER_OF_PROCESSORS
+
+      - name: Verify Kick.exe (SignalHub)
+
+        shell: pwsh
+
+        run: |
+
+          $exe = Get-ChildItem -Recurse Kick/build -Filter Kick.exe | Select-Object -First 1
+
+          if (-not $exe) { throw "Kick.exe not found under Kick/build" }
+
+          Write-Host "Verified SignalHub Kick.exe at $($exe.FullName) ($($exe.Length) bytes)"
