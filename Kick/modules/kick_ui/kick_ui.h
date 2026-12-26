@@ -140,4 +140,8 @@
     #include "modes/kick_Copy.h"
     #include "modes/kick_Delete.h"
 
+    #ifdef SIGNALHUB_ENABLE_BRIDGE
+        #include "signalhub/SignalHubKickPanel.h"
+    #endif
+
 #endif
