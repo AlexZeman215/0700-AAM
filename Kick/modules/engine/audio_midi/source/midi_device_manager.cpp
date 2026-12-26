@@ -334,6 +334,10 @@ namespace mt
         if( midiOutput )
             if( midiOutput->outDevice.get() != nullptr )
                 midiOutput->outDevice->sendMessageNow( Msg );
+            else
+                juce::Logger::writeToLog( "MIDI out: device '" + Device + "' found but not open" );
+        else
+            juce::Logger::writeToLog( "MIDI out: no output named '" + Device + "' (note dropped)" );
     }
 
 }

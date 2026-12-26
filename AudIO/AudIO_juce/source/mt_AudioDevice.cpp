@@ -54,7 +54,19 @@ namespace mt
             setup.outputDeviceName = preferredName;
         error = deviceManager.setAudioDeviceSetup( setup, true );
         if( error.isNotEmpty() )
+        {
             juce::Logger::writeToLog( "AudioDevice: " + error );
+            // AMPEDM: setAudioDeviceSetup deletes the device on failure;
+            // never end silent when defaults opened fine a moment ago.
+            error = deviceManager.initialiseWithDefaultDevices( (int)numIns, (int)numOuts );
+            if( error.isNotEmpty() )
+            {
+                juce::Logger::writeToLog( "AudioDevice: " + error );
+                error = deviceManager.initialiseWithDefaultDevices( 0, (int)numOuts );
+                if( error.isNotEmpty() )
+                    juce::Logger::writeToLog( "AudioDevice: " + error );
+            }
+        }
 
         double actualRate   = (double)samplerate;
         int    actualBuffer = (int)chunk;
