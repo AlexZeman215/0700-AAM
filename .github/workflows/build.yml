@@ -266,7 +266,7 @@ jobs:
 
           Copy-Item $exe.FullName dist/AMPEDM-windows-x64/
 
-          Copy-Item -Recurse Kick/assets Kick/templates Kick/demos dist/AMPEDM-windows-x64/
+          Copy-Item -Path Kick/assets,Kick/templates,Kick/demos -Destination dist/AMPEDM-windows-x64/ -Recurse
 
           Compress-Archive -Path dist/AMPEDM-windows-x64/* -DestinationPath dist/AMPEDM-windows-x64.zip
 
