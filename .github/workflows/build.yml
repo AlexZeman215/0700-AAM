@@ -229,3 +229,57 @@ jobs:
             dist/manifest.json
           if-no-files-found: error
           retention-days: 30
+
+  build-windows:
+
+    name: Kick (Windows) AMPEDM
+
+    runs-on: windows-latest
+
+    timeout-minutes: 60
+
+    steps:
+
+      - uses: actions/checkout@v5
+
+      - name: Configure (Windows)
+
+        run: cmake -S Kick -B Kick/build -DCMAKE_BUILD_TYPE=Release -DTIMESTAMP=OFF
+
+      - name: Build
+
+        run: cmake --build Kick/build --config Release --target Kick --parallel $env:NUMBER_OF_PROCESSORS
+
+      - name: Package AMPEDM-windows-x64
+
+        shell: pwsh
+
+        run: |
+
+          $exe = Get-ChildItem -Recurse Kick/build -Filter Kick.exe | Select-Object -First 1
+
+          if (-not $exe) { throw "Kick.exe not found under Kick/build" }
+
+          Write-Host "Found $($exe.FullName)"
+
+          New-Item -ItemType Directory -Force dist/AMPEDM-windows-x64 | Out-Null
+
+          Copy-Item $exe.FullName dist/AMPEDM-windows-x64/
+
+          Copy-Item -Recurse Kick/assets Kick/templates Kick/demos dist/AMPEDM-windows-x64/
+
+          Compress-Archive -Path dist/AMPEDM-windows-x64/* -DestinationPath dist/AMPEDM-windows-x64.zip
+
+      - name: Upload AMPEDM-windows-x64
+
+        uses: actions/upload-artifact@v6
+
+        with:
+
+          name: AMPEDM-windows-x64
+
+          path: dist/AMPEDM-windows-x64.zip
+
+          if-no-files-found: error
+
+          retention-days: 30
